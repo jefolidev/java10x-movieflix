@@ -7,7 +7,6 @@ import com.ijson.movieflix.mapper.MovieMapper;
 import com.ijson.movieflix.services.CategoryService;
 import com.ijson.movieflix.services.MovieService;
 import com.ijson.movieflix.services.StreamingService;
-import io.micrometer.observation.transport.ResponseContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +29,7 @@ public class MovieController {
         return ResponseEntity
                 .status(201)
                 .body(MovieMapper.toResponse(mappedMovie));
-    };
+    }
 
     @GetMapping()
     public ResponseEntity<List<MovieResponse>> findAll() {
@@ -42,7 +41,14 @@ public class MovieController {
       return ResponseEntity
               .status(200)
               .body(mappedMovies);
-    };
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<MovieResponse> findById(@PathVariable Long id) {
+        return ResponseEntity
+                .ok()
+                .body(MovieMapper.toResponse(movieService.findById(id)));
+    }
 
     @GetMapping("/categorie/{categoryId}")
     public ResponseEntity<List<MovieResponse>>  findByCategoryId(@PathVariable Long categoryId) {
@@ -60,7 +66,7 @@ public class MovieController {
         return ResponseEntity
                 .status(200)
                 .body(mappedMovies);
-    };
+    }
 
     @GetMapping("/streaming/{streamingId}")
     public ResponseEntity<List<MovieResponse>> findByStreamingId(@PathVariable Long streamingId) {
@@ -69,7 +75,7 @@ public class MovieController {
                 .map(MovieMapper::toResponse)
                 .toList();
 
-        if(streamingService.findById(streamingId).isEmpty()) {
+        if (streamingService.findById(streamingId).isEmpty()) {
             return ResponseEntity
                     .notFound()
                     .build();
@@ -78,7 +84,15 @@ public class MovieController {
         return ResponseEntity
                 .status(200)
                 .body(mappedMovies);
-    };
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<MovieResponse> update(@PathVariable Long id, @RequestBody MovieRequest request) {
+        return movieService.update(id, MovieMapper.toMovie(request))
+                .map(MovieMapper::toResponse)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
@@ -86,5 +100,5 @@ public class MovieController {
         return ResponseEntity
                 .ok()
                 .build();
-    };
+    }
 }

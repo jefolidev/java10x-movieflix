@@ -1,5 +1,6 @@
 package com.ijson.movieflix.controllers.response;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ijson.movieflix.entities.Category;
 import com.ijson.movieflix.entities.Streaming;
 import lombok.Builder;
@@ -14,6 +15,8 @@ public record MovieResponse(
         String title,
         String description,
         Double rating,
+
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
         LocalDate releaseDate,
         List<CategoryResponse> categories,
         List<StreamingResponse> streaming,

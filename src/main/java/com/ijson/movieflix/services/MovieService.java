@@ -2,6 +2,7 @@ package com.ijson.movieflix.services;
 
 import com.ijson.movieflix.entities.Category;
 import com.ijson.movieflix.entities.Movie;
+import com.ijson.movieflix.entities.Streaming;
 import com.ijson.movieflix.repositories.MovieRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.crossstore.ChangeSetPersister;
@@ -15,9 +16,14 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MovieService {
     private final MovieRepository movieRepository;
+    private final CategoryService categoryService;
+    private final StreamingService streamingService;
 
     public Movie create(Movie movie) {
-      return movieRepository.save(movie);
+        movie.setCategories(this.findCategories(movie.getCategories()));
+        movie.setStreaming(this.findStreaming(movie.getStreaming()));
+
+        return movieRepository.save(movie);
     };
 
     public List<Movie> findAll() { return movieRepository.findAll(); };
@@ -47,4 +53,56 @@ public class MovieService {
     }
 
     public void delete(Long id) { movieRepository.deleteById(id); };
+
+
+    public Optional<Movie> update(Long id, Movie updatedMovie) {
+        Optional<Movie> foundMovie = movieRepository.findById(id);
+
+        if(foundMovie.isPresent()) {
+            List<Category> categories = this.findCategories(updatedMovie.getCategories());
+            List<Streaming> streaming = this.findStreaming(updatedMovie.getStreaming());
+
+            Movie movie = foundMovie.get();
+            movie.setTitle(updatedMovie.getTitle());
+            movie.setDescription(updatedMovie.getDescription());
+            movie.setReleaseDate(updatedMovie.getReleaseDate());
+            movie.setRating(updatedMovie.getRating());
+
+            movie.getCategories().clear();
+            movie.getCategories().addAll(categories);
+
+            movie.getStreaming().clear();
+            movie.getStreaming().addAll(streaming);
+
+            movieRepository.save(movie);
+            return Optional.of(movie);
+        }
+        return Optional.empty();
+    };
+
+    private List<Category> findCategories(List<Category> categories) {
+        List<Category> foundCategories = new ArrayList<>();
+
+        categories.forEach(category -> {
+            var foundCategory = categoryService.findById(category.getId());
+
+            if (foundCategory.isEmpty())
+                throw new RuntimeException("Category with ID " + category.getId() + " not found");
+
+            foundCategories.add(foundCategory.get());
+        });
+
+        return foundCategories;
+    };
+
+    private List<Streaming> findStreaming(List<Streaming> streaming) {
+        List<Streaming> foundStreaming = new ArrayList<>();
+
+        streaming.forEach(category -> {
+            streamingService.findById(category.getId())
+                    .ifPresent(foundStreaming::add);
+        });
+
+        return foundStreaming;
+    };
 }
