@@ -50,40 +50,34 @@ public class MovieController {
                 .body(MovieMapper.toResponse(movieService.findById(id)));
     }
 
-    @GetMapping("/categorie/{categoryId}")
-    public ResponseEntity<List<MovieResponse>>  findByCategoryId(@PathVariable Long categoryId) {
-        List<MovieResponse> mappedMovies = movieService.findByCategoryId(categoryId)
-                .stream()
-                .map(MovieMapper::toResponse)
-                .toList();
-
-        if(categoryService.findById(categoryId).isEmpty()) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
+    @GetMapping("/search/{query}/{id}")
+    public ResponseEntity<List<MovieResponse>> findByCategoryIdOrStreamingId(
+            @PathVariable Long id, @PathVariable String query
+    ) {
+        if(query.equals("category")) {
+            if(categoryService.findById(id).isEmpty())
+                return ResponseEntity.notFound().build();
         }
+
+        if(query.equals("streaming")) {
+            if(streamingService.findById(id).isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+        }
+
+        List<MovieResponse> moviesByQuery = query.equals("category") ?
+                movieService.findByCategoryId(id)
+                        .stream()
+                        .map(MovieMapper::toResponse)
+                        .toList() :
+                movieService.findByStreamingId(id)
+                        .stream()
+                        .map(MovieMapper::toResponse)
+                        .toList();
 
         return ResponseEntity
                 .status(200)
-                .body(mappedMovies);
-    }
-
-    @GetMapping("/streaming/{streamingId}")
-    public ResponseEntity<List<MovieResponse>> findByStreamingId(@PathVariable Long streamingId) {
-        List<MovieResponse> mappedMovies = movieService.findByStreamingId(streamingId)
-                .stream()
-                .map(MovieMapper::toResponse)
-                .toList();
-
-        if (streamingService.findById(streamingId).isEmpty()) {
-            return ResponseEntity
-                    .notFound()
-                    .build();
-        }
-
-        return ResponseEntity
-                .status(200)
-                .body(mappedMovies);
+                .body(moviesByQuery);
     }
 
     @PutMapping("/{id}")
