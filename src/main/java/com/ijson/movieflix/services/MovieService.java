@@ -34,10 +34,6 @@ public class MovieService {
         return foundMovie.orElse(null);
     };
 
-    public List<Movie> findByCategoryIdOrStreamingId(Long categoryId, Long streamingId) {
-        return movieRepository.findByCategoryIdOrStreamingId(categoryId, streamingId);
-    }
-
     public List<Movie> findByCategoryId(Long categoryId) {
       return movieRepository.findAll()
               .stream()
