@@ -15,3 +15,8 @@ spring:
   flyway:
     enabled: true
 
+movieflix:
+  security:
+    jwt:
+      secret: "W3g290fjFNWNGOO2895h329tb2bQWRIHBNER"
+      expiration: 3600000
